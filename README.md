@@ -15,8 +15,8 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Steam Product API](#steam-product-api) | `/v2/steam/product` | 1 | Read a Steam app, including the base price and the other editions. |
-| [Steam Search API](#steam-search-api) | `/v2/steam/search` | 1 | Search the Steam store and return priced game cards. |
+| [Steam Product API](#steam-product-api) | `/v2/steam/product` | 100 | Read a Steam app, including the base price and the other editions. |
+| [Steam Search API](#steam-search-api) | `/v2/steam/search` | 100 | Search the Steam store and return priced game cards. |
 
 ## Table of contents
 
@@ -49,7 +49,7 @@ pip install requests        # Python
 
 Read a Steam app, including the base price and the other editions.
 
-`GET | POST https://api.piloterr.com/v2/steam/product` · **1 credit per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/steam/product` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -176,7 +176,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 Search the Steam store and return priced game cards.
 
-`GET | POST https://api.piloterr.com/v2/steam/search` · **1 credit per request** · [Full reference](https://app.piloterr.com/openapi)
+`GET | POST https://api.piloterr.com/v2/steam/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
 ### Request parameters
 
@@ -343,7 +343,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/steam/product` **1**, `/v2/steam/search` **1**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/steam/product` **100**, `/v2/steam/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
 
 ### What data does the Steam API return?
 
