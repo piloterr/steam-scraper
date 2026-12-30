@@ -14,7 +14,7 @@ public class ProductExample {
     }
 
     public static void main(String[] args) throws Exception {
-        String query = "query=" + enc("https://store.steampowered.com/app/1245620/ELDEN_RING/");
+        String query = "query=" + enc("1245620");
 
         HttpRequest request = HttpRequest.newBuilder()
             .uri(URI.create("https://api.piloterr.com/v2/steam/product?" + query))

@@ -1,22 +1,22 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Steam Scraper API by Piloterr – scrape Steam data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=steam-scraper"><img src="images/banner.png" alt="Steam Scraper API by Piloterr – scrape Steam data as JSON" width="100%"></a>
 </p>
 
 # Steam Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=steam-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Steam Scraper API** lets you extract public data from Steam as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Steam Product API** — Read a Steam app, including the base price and the other editions.
-- **Steam Search API** — Search the Steam store and return priced game cards.
+- **Steam Product API** — Get a Steam game page from its app id or store URL: title, image, price, currency, discount and other editions, to track prices by country.
+- **Steam Search API** — Search the Steam store by keyword or search URL and get game cards with title, app id, image, price, discount and currency, page by page.
 
 Use it for price monitoring, assortment tracking, competitor analysis, product research or catalog enrichment.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Steam Product API](#steam-product-api) | `/v2/steam/product` | 100 | Read a Steam app, including the base price and the other editions. |
-| [Steam Search API](#steam-search-api) | `/v2/steam/search` | 100 | Search the Steam store and return priced game cards. |
+| [Steam Product API](#steam-product-api) | `/v2/steam/product` | 100 | Get a Steam game page from its app id or store URL |
+| [Steam Search API](#steam-search-api) | `/v2/steam/search` | 100 | Search the Steam store by keyword or search URL and get game cards with title, app id, image, price, discount and currency, page by page. |
 
 ## Table of contents
 
@@ -33,7 +33,7 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=steam-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -47,7 +47,7 @@ pip install requests        # Python
 
 ## Steam Product API
 
-Read a Steam app, including the base price and the other editions.
+Get a Steam game page from its app id or store URL: title, image, price, currency, discount and other editions, to track prices by country.
 
 `GET | POST https://api.piloterr.com/v2/steam/product` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -55,9 +55,9 @@ Read a Steam app, including the base price and the other editions.
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | App id or a store.steampowered.com app URL. |
-| `cc` | string | — | Optional two-letter country code. us returns dollars and gb returns pounds. |
-| `return_page_source` | boolean | — | Return the page HTML instead of the parsed product. |
+| `query` | string | ✅ | Numeric app id or a store.steampowered.com app URL. |
+| `cc` | string | — | Optional two-letter country code. The store prices in the currency of that country. |
+| `return_page_source` | boolean | — | Return the page HTML in result instead of the parsed product. |
 
 ### Python example
 
@@ -70,7 +70,7 @@ response = requests.get(
     "https://api.piloterr.com/v2/steam/product",
     headers={"x-api-key": os.environ["PILOTERR_API_KEY"]},
     params={
-        "query": "https://store.steampowered.com/app/1245620/ELDEN_RING/",
+        "query": "1245620",
     },
     timeout=120,
 )
@@ -93,14 +93,17 @@ type SteamProduct = {
   editions?: {
     name?: string;
     price?: number;
+    currency?: string;
     package_id?: number;
     price_display?: string;
   }[];
   price_display?: string;
+  compare_at_price?: number;
+  compare_at_price_display?: string;
 };
 
 const params = new URLSearchParams({
-  "query": "https://store.steampowered.com/app/1245620/ELDEN_RING/",
+  "query": "1245620",
 });
 
 const response = await fetch(`https://api.piloterr.com/v2/steam/product?${params}`, {
@@ -121,7 +124,7 @@ POST https://api.piloterr.com/v2/steam/product
 x-api-key: YOUR_API_KEY
 Content-Type: application/json
 
-{"query": "https://store.steampowered.com/app/1245620/ELDEN_RING/"}
+{"query": "1245620"}
 ```
 </details>
 
@@ -132,8 +135,8 @@ Example response from the API reference, abridged — real values depend on the 
 ```json
 {
   "url": "https://store.steampowered.com/app/1245620/ELDEN_RING/",
-  "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
-  "price": 59.99,
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg?t=1790290043",
+  "price": 38.99,
   "title": "ELDEN RING",
   "app_id": 1245620,
   "currency": "EUR",
@@ -141,17 +144,21 @@ Example response from the API reference, abridged — real values depend on the 
     {
       "name": "ELDEN RING Shadow of the Erdtree Edition",
       "price": 79.99,
+      "currency": "EUR",
       "package_id": 1010505,
       "price_display": "79,99€"
     },
     {
       "name": "ELDEN RING Shadow of the Erdtree Deluxe Edition",
       "price": 99.99,
+      "currency": "EUR",
       "package_id": 1010506,
       "price_display": "99,99€"
     }
   ],
-  "price_display": "59,99€"
+  "price_display": "38,99€",
+  "compare_at_price": 59.99,
+  "compare_at_price_display": "59,99€"
 }
 ```
 
@@ -159,22 +166,25 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `url` | string |  |
-| `image` | string |  |
-| `price` | number |  |
-| `title` | string |  |
-| `app_id` | integer |  |
-| `currency` | string |  |
-| `editions[]` | object[] |  |
+| `url` | string | Canonical store URL of the app. |
+| `image` | string | Header image URL. |
+| `price` | number | Selling price of the base edition. |
+| `title` | string | Name of the app on its store page. |
+| `app_id` | integer | Steam app id. |
+| `currency` | string | Currency code of the price. |
+| `editions[]` | object[] | Other priced packages of the page: name, package_id, price, price_display, currency, and the crossed price when shown. |
 | `editions[].name` | string |  |
 | `editions[].price` | number |  |
+| `editions[].currency` | string |  |
 | `editions[].package_id` | integer |  |
 | `editions[].price_display` | string |  |
-| `price_display` | string |  |
+| `price_display` | string | Price text as printed by the store. |
+| `compare_at_price` | number | Crossed previous price, only when the store shows a discount. |
+| `compare_at_price_display` | string | Crossed previous price as printed, only with a discount. |
 
 ## Steam Search API
 
-Search the Steam store and return priced game cards.
+Search the Steam store by keyword or search URL and get game cards with title, app id, image, price, discount and currency, page by page.
 
 `GET | POST https://api.piloterr.com/v2/steam/search` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -183,8 +193,8 @@ Search the Steam store and return priced game cards.
 | Parameter | Type | Required | Description |
 |---|---|---|---|
 | `query` | string | ✅ | Keyword or a store.steampowered.com search URL. |
-| `cc` | string | — | Optional two-letter country code. us returns dollars and gb returns pounds. |
-| `return_page_source` | boolean | — | Return the page HTML instead of the parsed JSON. |
+| `cc` | string | — | Optional two-letter country code. The store prices in the currency of that country. |
+| `return_page_source` | boolean | — | Return the page HTML in result instead of the parsed JSON. |
 
 ### Python example
 
@@ -219,6 +229,8 @@ type SteamSearch = {
     app_id?: number;
     currency?: string;
     price_display?: string;
+    compare_at_price?: number;
+    compare_at_price_display?: string;
   }[];
   pagination?: {
     next?: unknown;
@@ -265,19 +277,32 @@ Example response from the API reference, abridged — real values depend on the 
     {
       "url": "https://store.steampowered.com/app/1245620/ELDEN_RING/",
       "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/capsule_231x87.jpg?t=1790290043",
-      "price": 59.99,
+      "price": 38.99,
       "title": "ELDEN RING",
       "app_id": 1245620,
       "currency": "EUR",
-      "price_display": "59,99€"
+      "price_display": "38,99€",
+      "compare_at_price": 59.99,
+      "compare_at_price_display": "59,99€"
+    },
+    {
+      "url": "https://store.steampowered.com/app/2622380/ELDEN_RING_NIGHTREIGN/",
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2622380/8ebc4260af27bc55ba8b88982fd7eb7f970d43c9/capsule_231x87.jpg?t=…",
+      "price": 27.99,
+      "title": "ELDEN RING NIGHTREIGN",
+      "app_id": 2622380,
+      "currency": "EUR",
+      "price_display": "27,99€",
+      "compare_at_price": 39.99,
+      "compare_at_price_display": "39,99€"
     }
   ],
   "pagination": {
     "next": null,
     "page": 1,
-    "per_page": 42,
+    "per_page": 47,
     "total_pages": 1,
-    "total_results": 42
+    "total_results": 47
   }
 }
 ```
@@ -286,7 +311,7 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `results[]` | object[] |  |
+| `results[]` | object[] | Result cards: title, url, image, app_id, price, price_display, currency, and the crossed price for a discount. |
 | `results[].url` | string |  |
 | `results[].image` | string |  |
 | `results[].price` | number |  |
@@ -294,7 +319,9 @@ Example response from the API reference, abridged — real values depend on the 
 | `results[].app_id` | integer |  |
 | `results[].currency` | string |  |
 | `results[].price_display` | string |  |
-| `pagination` | object |  |
+| `results[].compare_at_price` | number |  |
+| `results[].compare_at_price_display` | string |  |
+| `pagination` | object | page, per_page, total_results, total_pages and next (URL of the following page or null). |
 | `pagination.next` | null |  |
 | `pagination.page` | integer |  |
 | `pagination.per_page` | integer |  |
@@ -328,7 +355,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Steam plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Steam plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=steam-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -344,7 +371,7 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/steam/product` **100**, `/v2/steam/search` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/steam/product` **100**, `/v2/steam/search` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=steam-scraper) for plans.
 
 ### What data does the Steam API return?
 
@@ -387,20 +414,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=steam-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=steam-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=steam-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=steam-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Steam is a trademark of its respective owner. This repository is not affiliated with or endorsed by Steam. Examples are released under the MIT license.</sub>

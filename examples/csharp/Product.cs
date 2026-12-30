@@ -10,7 +10,7 @@ using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
 http.DefaultRequestHeaders.Add("x-api-key", apiKey);
 
 var query =
-    "query=" + Uri.EscapeDataString("https://store.steampowered.com/app/1245620/ELDEN_RING/");
+    "query=" + Uri.EscapeDataString("1245620");
 
 var response = await http.GetAsync("https://api.piloterr.com/v2/steam/product?" + query);
 var body = await response.Content.ReadAsStringAsync();

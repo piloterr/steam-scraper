@@ -15,7 +15,7 @@ import (
 
 func main() {
 	params := url.Values{}
-	params.Set("query", "https://store.steampowered.com/app/1245620/ELDEN_RING/")
+	params.Set("query", "1245620")
 
 	req, _ := http.NewRequest("GET", "https://api.piloterr.com/v2/steam/product?"+params.Encode(), nil)
 	req.Header.Set("x-api-key", os.Getenv("PILOTERR_API_KEY"))
